@@ -21,31 +21,20 @@ st.markdown("""
     .stTabs [aria-selected="true"] { background-color: #007bff !important; color: white !important; }
     </style>
     """, unsafe_allow_html=True)
-
-# --- 2. โหลดโมเดล AI (1,250 เคส) ---
+# --- 2. โหลดโมเดล AI ---
 @st.cache_resource
 def load_bleed_model():
-    try: 
+    try:
         return joblib.load("bleedguard_model.pkl")
-    except: 
+    except Exception:
         return None
 
 ai_model = load_bleed_model()
-# ตรวจสอบรายละเอียดโมเดล
-if ai_model is not None:
-    st.subheader("Model Information")
 
-    st.write("Model type:", type(ai_model).__name__)
-    st.write("Number of features:", getattr(ai_model, "n_features_in_", "Not available"))
-    st.write("Classes:", getattr(ai_model, "classes_", "Not available"))
+# ไม่แสดงรายละเอียดภายในโมเดลบนหน้าเว็บไซต์
+if ai_model is None:
+    st.error("ไม่พบไฟล์โมเดล กรุณาตรวจสอบระบบ")
 
-    if hasattr(ai_model, "feature_names_in_"):
-        st.write("Feature names:", list(ai_model.feature_names_in_))
-
-    if hasattr(ai_model, "named_steps"):
-        st.write("Pipeline steps:", list(ai_model.named_steps.keys()))
-else:
-    st.error("ไม่พบไฟล์โมเดล")
 # --- 3. การเชื่อมต่อ Google Sheets ---
 def get_data():
     try:
